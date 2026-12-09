@@ -32,7 +32,7 @@ NEPSE QuantFlow is a web-based backtesting platform I built to learn quantitativ
 |-------|-----------|
 | Backend | Python 3.13, Flask |
 | Frontend | HTML, CSS, JavaScript, Chart.js |
-| Data | pandas, NumPy, yfinance |
+| Data | pandas, NumPy (simulated prices) |
 | Auth | Google OAuth (optional), email/password |
 | Export | FPDF (PDF), pandas (CSV) |
 
@@ -52,9 +52,7 @@ python app.py
 
 
 
-Open http://localhost:8080/login
-
-Demo Login: demo@quantflow.com / password
+Open http://localhost:8080 and click "Try the demo". No account needed.
 
 📊 Features
 📊 Market Overview
@@ -100,7 +98,7 @@ Broker Commission	0.4%
 SEBON Fee	0.015%
 DP Charge	NPR 25 flat
 ⚠️ Data Notice
-This project attempts Yahoo Finance for NEPSE data. Where unavailable, it uses synthetic simulated data for demonstration. This is NOT real market data. Do NOT trade with it.
+All prices are simulated for demonstration. This is NOT real market data. Do NOT trade with it.
 
 📁 Project Structure
 
