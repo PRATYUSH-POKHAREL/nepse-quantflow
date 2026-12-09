@@ -4,7 +4,8 @@ All features working: Market, Backtest, Compare, Optimizer, Walk-Forward, Builde
 """
 
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for, send_file
-from backtester import run, run_comparison
+from functools import lru_cache
+from backtester import run, run_comparison, NepalCosts
 from optimizer import optimize_ma_crossover, optimize_rsi, optimize_bollinger
 from walkforward import run_walkforward
 from portfolio import PortfolioManager
@@ -12,6 +13,7 @@ from alerts import AlertManager
 from strategy_builder import CustomStrategy, Condition
 from market_data import get_live_market, get_stock_profile
 from nepal_stocks import get_all_stocks, get_sectors, get_stocks_by_sector, search_stocks, get_stock
+import hmac
 import secrets
 import os
 import json
@@ -22,7 +24,10 @@ from fpdf import FPDF
 import io
 
 app = Flask(__name__)
-app.secret_key = secrets.token_hex(32)
+# Set SECRET_KEY in production so sign-ins survive a restart.
+app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = bool(os.environ.get('RENDER'))
 
 # ==========================================
 # GOOGLE OAUTH CONFIG
@@ -30,7 +35,7 @@ app.secret_key = secrets.token_hex(32)
 GOOGLE_ENABLED = False
 GOOGLE_CLIENT_ID = None
 GOOGLE_CLIENT_SECRET = None
-GOOGLE_REDIRECT_URI = 'http://localhost:8080/auth/google/callback'
+GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI', 'http://localhost:8080/auth/google/callback')
 
 cred_path = os.path.join(os.path.dirname(__file__), 'google_credentials.json')
 if os.path.exists(cred_path):
@@ -46,8 +51,9 @@ if os.path.exists(cred_path):
     except Exception as e:
         print(f"⚠️  Google credentials error: {e}")
 
-USERS = {'demo@quantflow.com': 'password', 'pratyush@quantflow.com': 'demo123'}
-ONBOARDED_USERS = set()
+# Optional email accounts, as JSON in an environment variable: {"you@example.com": "password"}.
+# Never put passwords in this file: the repository is public.
+USERS = json.loads(os.environ.get('QUANTFLOW_USERS') or '{}')
 os.makedirs('exports', exist_ok=True)
 os.makedirs('cache', exist_ok=True)
 os.makedirs('portfolios', exist_ok=True)
@@ -59,17 +65,32 @@ os.makedirs('portfolios', exist_ok=True)
 
 @app.route('/')
 def home():
+    return render_template('landing.html', signed_in='user' in session, total_stocks=len(get_all_stocks()),
+                          total_sectors=len(get_sectors()), sample=landing_sample(), costs=NepalCosts)
+
+
+@lru_cache(maxsize=1)
+def landing_sample():
+    """A real run of the engine (on simulated prices) for the landing page chart."""
+    period = ('NABIL', '2020-01-01', '2026-07-16', 100000)
+    return {'strategy': run(*period, 'ma_crossover', fast_ma=20, slow_ma=50), 'hold': run(*period, 'buy_hold')}
+
+
+@app.route('/demo')
+def demo():
+    """One-click demo. Every visitor gets a private guest workspace."""
     if 'user' not in session:
-        return redirect('/login')
-    if session.get('user') not in ONBOARDED_USERS:
-        return redirect('/onboarding')
-    return redirect('/market')
+        session['user'] = f'guest-{secrets.token_hex(8)}'
+        session['user_name'] = 'Guest'
+        session['user_picture'] = ''
+        session['login_method'] = 'demo'
+    return redirect('/market' if session.get('onboarded') else '/onboarding')
 
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if 'user' in session:
-        if session.get('user') not in ONBOARDED_USERS:
+        if not session.get('onboarded'):
             return redirect('/onboarding')
         return redirect('/market')
     
@@ -79,28 +100,29 @@ def login():
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '').strip()
         
-        if email in USERS and USERS[email] == password:
+        if email in USERS and hmac.compare_digest(USERS[email].encode(), password.encode()):
             session.clear()
             session['user'] = email
             session['user_name'] = email.split('@')[0].capitalize()
             session['user_picture'] = ''
             session['login_method'] = 'email'
-            print(f"✅ Email login: {email}")
             return redirect('/onboarding')
         else:
             error = 'Invalid email or password'
     
-    return render_template('login.html', google_enabled=GOOGLE_ENABLED, error=error)
+    return render_template('login.html', google_enabled=GOOGLE_ENABLED, email_enabled=bool(USERS), error=error)
 
 
 @app.route('/auth/google')
 def google_login():
     if not GOOGLE_ENABLED:
         return redirect('/login?error=google_not_configured')
+    session['oauth_state'] = secrets.token_urlsafe(24)
     auth_url = (
         'https://accounts.google.com/o/oauth2/v2/auth?response_type=code'
         f'&client_id={GOOGLE_CLIENT_ID}&redirect_uri={GOOGLE_REDIRECT_URI}'
         '&scope=openid%20email%20profile&access_type=offline&prompt=select_account'
+        f"&state={session['oauth_state']}"
     )
     return redirect(auth_url)
 
@@ -109,6 +131,9 @@ def google_login():
 def google_callback():
     if not GOOGLE_ENABLED:
         return redirect('/login')
+    state = session.pop('oauth_state', None)
+    if not state or state != request.args.get('state'):
+        return redirect('/login?error=auth_failed')
     code = request.args.get('code')
     if not code:
         return redirect('/login?error=no_code')
@@ -153,7 +178,7 @@ def onboarding():
 def onboarding_complete():
     if 'user' not in session:
         return redirect('/login')
-    ONBOARDED_USERS.add(session.get('user'))
+    session['onboarded'] = True
     return jsonify({'ok': True, 'redirect': '/market'})
 
 
@@ -161,7 +186,7 @@ def onboarding_complete():
 def onboarding_skip():
     if 'user' not in session:
         return redirect('/login')
-    ONBOARDED_USERS.add(session.get('user'))
+    session['onboarded'] = True
     return jsonify({'ok': True, 'redirect': '/market'})
 
 
@@ -529,16 +554,16 @@ def export_pdf():
         pdf.add_page()
         pdf.set_font('Helvetica', 'B', 20)
         pdf.cell(0, 12, 'NEPSE QuantFlow - Report', ln=True, align='C')
+        pdf.set_font('Helvetica', 'I', 9)
+        pdf.cell(0, 6, 'Based on simulated prices, not real NEPSE data. For learning only, not financial advice.', ln=True, align='C')
         pdf.ln(4)
         pdf.set_font('Helvetica', '', 10)
         pdf.cell(0, 7, f"Stock: {data.get('symbol', 'N/A')}", ln=True)
-        pdf.cell(0, 7, f"Strategy: {data.get('strategy', 'N/A')}", ln=True)
+        pdf.cell(0, 7, f"Strategy: {data.get('strategy', 'N/A')}".replace('σ', ' SD'), ln=True)
         pdf.set_font('Helvetica', '', 11)
         for key, val in data.get('metrics', {}).items():
             pdf.cell(0, 7, f"{key}: {val}", ln=True)
-        buf = io.BytesIO()
-        pdf.output(buf)
-        buf.seek(0)
+        buf = io.BytesIO(pdf.output(dest='S').encode('latin-1'))
         return send_file(buf, download_name='report.pdf', as_attachment=True, mimetype='application/pdf')
     except Exception as e:
         return jsonify({'ok': False, 'error': str(e)}), 500
@@ -610,6 +635,9 @@ if __name__ == '__main__':
     print("  🇳🇵  NEPSE QuantFlow v3.0")
     print("  Market | Backtest | Compare | Optimizer")
     print("  Walk-Forward | Builder | Portfolio | Alerts | Learn")
-    print("  🔗 http://localhost:8080/login")
+    print("  🔗 http://localhost:8080")
     print("="*55 + "\n")
-    app.run(debug=True, host='0.0.0.0', port=8080)
+    # The debugger lets anyone who can reach the site run code, so it is off unless asked for
+    # with FLASK_DEBUG=1, and then only this computer can connect.
+    debug = os.environ.get('FLASK_DEBUG') == '1'
+    app.run(debug=debug, host='127.0.0.1' if debug else '0.0.0.0', port=int(os.environ.get('PORT', 8080)))

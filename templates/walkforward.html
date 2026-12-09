@@ -88,6 +88,7 @@
     </style>
 </head>
 <body>
+    {% include '_sim_banner.html' %}
 
     <div id="loader"><div style="text-align:center;"><div class="spinner"></div><p style="margin-top:12px;color:#64748b;">Running walk-forward analysis...</p></div></div>
 
@@ -113,13 +114,13 @@
 
     <div class="main">
         <div class="page-header">
-            <h1>🔮 Walk-Forward Optimization</h1>
-            <p>Test if your strategy is truly robust or overfitted to past data. Uses rolling training/testing windows.</p>
+            <h1>🔮 Walk-Forward Test</h1>
+            <p>See whether a strategy that worked in one period also worked in the next, across rolling windows.</p>
         </div>
 
         <div class="info-box">
             <h4>How Walk-Forward Works</h4>
-            <p>The data is split into rolling windows. Each window has a <strong>training period</strong> (in-sample) and a <strong>testing period</strong> (out-of-sample). If a strategy performs well in out-of-sample windows, it's more likely to be robust and not overfit.</p>
+            <p>The data is split into rolling windows. Each window has a <strong>first period</strong> and a <strong>following period</strong>. The same settings run on both, with no re-tuning in between. A strategy that only works in the first period may just have been lucky.</p>
         </div>
 
         <div class="card">
@@ -144,7 +145,7 @@
             <div class="card">
                 <h3 style="margin-bottom:14px;">📊 Window-by-Window Results</h3>
                 <div style="overflow-x:auto;">
-                    <table><thead><tr><th>Window</th><th>Training Period</th><th>Testing Period</th><th>Train Return</th><th>Test Return</th><th>Train Sharpe</th><th>Test Sharpe</th><th>Result</th></tr></thead>
+                    <table><thead><tr><th>Window</th><th>First Period</th><th>Following Period</th><th>First Return</th><th>Following Return</th><th>First Sharpe</th><th>Following Sharpe</th><th>Result</th></tr></thead>
                     <tbody id="windowBody"></tbody></table>
                 </div>
             </div>
@@ -175,8 +176,8 @@
                 // Verdict
                 document.getElementById('verdict').innerHTML = `
                     <div class="verdict-box ${d.verdict === 'RELIABLE' ? 'verdict-reliable' : 'verdict-unreliable'}">
-                        ${d.verdict === 'RELIABLE' ? '✅ Strategy appears ROBUST' : '⚠️ Strategy may be OVERFIT'} — 
-                        Profitable in ${d.robust_windows}/${d.total_windows} out-of-sample windows (${d.robust_pct}%)
+                        ${d.verdict === 'RELIABLE' ? '✅ Held up in most later periods' : '⚠️ Did not hold up'} — 
+                        Profitable in ${d.robust_windows}/${d.total_windows} following periods (${Math.round(d.robust_pct)}%)
                         <br><span style="font-size:0.85rem;font-weight:400;margin-top:4px;display:block;">${d.explanation}</span>
                     </div>
                 `;

@@ -70,6 +70,7 @@
     </style>
 </head>
 <body>
+    {% include '_sim_banner.html' %}
     <div class="container">
         <div class="topbar">
             <div class="logo">NEPSE <span>QuantFlow</span></div>
@@ -83,7 +84,7 @@
             <div class="step-num">1</div>
             <div>
                 <h3>Pick a NEPSE Stock</h3>
-                <p>Choose from <strong>50+ actively traded stocks</strong> listed on NEPSE — commercial banks, hydropower, insurance, microfinance, and more. You can also search by name or filter by sector.</p>
+                <p>Choose from <strong>50+ stocks</strong> listed on NEPSE — commercial banks, hydropower, insurance, microfinance, and more. You can also search by name or filter by sector.</p>
             </div>
         </div>
 
@@ -91,7 +92,7 @@
             <div class="step-num">2</div>
             <div>
                 <h3>Set Your Date Range</h3>
-                <p>Select any period from <strong>2020 to July 2026</strong>. The longer the range, the more reliable your backtest results. Data covers pre-COVID, COVID crash, and recovery periods.</p>
+                <p>Select any period from <strong>2020 to July 2026</strong>. Prices are simulated, so dates don't match real market events. Try several periods and stocks to see how much results change.</p>
             </div>
         </div>
 
@@ -106,8 +107,8 @@
         <div class="step">
             <div class="step-num">4</div>
             <div>
-                <h3>Real NEPSE Costs Included</h3>
-                <p>Unlike basic simulators, NEPSE QuantFlow models <strong>actual Nepal market costs</strong>: <span class="highlight">0.4% broker commission</span>, <span class="highlight">0.015% SEBON fee</span>, and <span class="highlight">NPR 25 DP charge</span> per transaction. These small costs significantly impact profitability.</p>
+                <h3>NEPSE-Style Costs Included</h3>
+                <p>Unlike basic simulators, NEPSE QuantFlow models <strong>Nepal market costs</strong>: <span class="highlight">0.4% broker commission</span>, <span class="highlight">0.015% SEBON fee</span>, and <span class="highlight">NPR 25 DP charge</span> per transaction. These small costs significantly impact profitability.</p>
             </div>
         </div>
 

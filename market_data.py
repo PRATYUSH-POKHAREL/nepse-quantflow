@@ -4,7 +4,9 @@ Simulated live market overview for the dashboard.
 """
 
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
+NPT = timezone(timedelta(hours=5, minutes=45))
 from nepal_stocks import get_all_stocks
 
 
@@ -58,10 +60,10 @@ def get_live_market():
     sector_perf.sort(key=lambda x: x['change_pct'], reverse=True)
     
     # Market hours
-    now = datetime.now()
+    now = datetime.now(NPT)
     market_open = now.replace(hour=11, minute=0, second=0)
     market_close = now.replace(hour=15, minute=0, second=0)
-    is_market_open = market_open <= now <= market_close and now.weekday() < 5
+    is_market_open = market_open <= now <= market_close and now.weekday() in (6, 0, 1, 2, 3)  # Sun-Thu
     
     return {
         'index': round(base_index, 2),

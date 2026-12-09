@@ -77,7 +77,7 @@
         <div class="brand">
             <div class="flag">🇳🇵</div>
             <h1>NEPSE <span>QuantFlow</span></h1>
-            <p>Professional Backtesting Platform</p>
+            <p>Strategy testing practice for NEPSE</p>
             <div class="tag">नेपाल स्टक एक्सचेन्ज</div>
         </div>
 
@@ -96,14 +96,15 @@
             </svg>
             Sign in with Google
         </a>
-        <div class="divider">or use email</div>
+        <div class="divider">or</div>
         {% endif %}
 
+{% if email_enabled %}
         <!-- Email Login -->
         <form method="POST" action="/login">
             <div class="form-group">
                 <label>Email</label>
-                <input type="email" name="email" placeholder="demo@quantflow.com" required {% if not google_enabled %}autofocus{% endif %}>
+                <input type="email" name="email" placeholder="you@example.com" required {% if not google_enabled %}autofocus{% endif %}>
             </div>
             <div class="form-group">
                 <label>Password</label>
@@ -111,12 +112,11 @@
             </div>
             <button type="submit" class="btn-login">Sign In</button>
         </form>
+        <div class="divider">or</div>
+        {% endif %}
 
-        <div class="demo-info">
-            <strong>🔑 Demo Access</strong><br>
-            Email: <strong>demo@quantflow.com</strong><br>
-            Password: <strong>password</strong>
-        </div>
+        <a href="/demo" class="btn-login" style="display:block;text-align:center;text-decoration:none;">Try the demo</a>
+        <div class="demo-info">No account needed. You get your own guest workspace, and all prices are simulated.</div>
 
         <div class="footer-text">
             Built by Pratyush Pokharel • Chandigarh University

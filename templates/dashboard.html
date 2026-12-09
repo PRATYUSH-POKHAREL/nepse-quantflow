@@ -93,6 +93,7 @@
     </style>
 </head>
 <body>
+    {% include '_sim_banner.html' %}
 
     <div id="loader-overlay"><div style="text-align:center;"><div class="spinner"></div><p style="margin-top:12px;color:#64748b;">Running NEPSE simulation...</p></div></div>
 
@@ -224,7 +225,8 @@
                 lastResult = j.results[0];
                 render(j.results[0]);
                 
-                let compHTML = '<div class="card" style="margin-top:16px;"><h3 style="margin-bottom:12px;">📊 Strategy Comparison</h3><table><thead><tr><th>Strategy</th><th>Return</th><th>Sharpe</th><th>Max DD</th><th>Win Rate</th><th>Trades</th></tr></thead><tbody>';
+                document.getElementById('comparison')?.remove();
+                let compHTML = '<div id="comparison" class="card" style="margin-top:16px;"><h3 style="margin-bottom:12px;">📊 Strategy Comparison</h3><table><thead><tr><th>Strategy</th><th>Return</th><th>Sharpe</th><th>Max DD</th><th>Win Rate</th><th>Trades</th></tr></thead><tbody>';
                 j.results.forEach((r, i) => {
                     compHTML += `<tr style="${i===0 ? 'background:#fef2f2;' : ''}">
                         <td><strong>${r.strategy}</strong></td>

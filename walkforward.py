@@ -63,6 +63,6 @@ def run_walkforward(symbol, start, end, capital=100000, strategy_type='ma_crosso
         'verdict': 'RELIABLE' if robust_count >= len(results) * 0.6 else 'UNRELIABLE',
         'explanation': (
             f"Strategy was profitable in {robust_count}/{len(results)} out-of-sample windows. "
-            f"{'This suggests the strategy is robust and not overfit.' if robust_count >= len(results) * 0.6 else 'The strategy may be overfit to past data. Proceed with caution.'}"
+            f"{'It held up in most later periods, though that is not proof it will keep working.' if robust_count >= len(results) * 0.6 else 'It failed in many later periods, so treat the headline result with caution.'}"
         )
     }

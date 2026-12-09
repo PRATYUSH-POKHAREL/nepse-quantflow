@@ -23,12 +23,10 @@ class MACrossover:
         self.name = f'MA Crossover ({fast}/{slow})'
 
     def evaluate(self, handler):
-        bars = handler.bars(self.slow)
-        if bars is None or len(bars) < self.slow:
+        bars = handler.bars(self.slow + 1)  # one extra bar for yesterday's average
+        if bars is None:
             return None
         closes = bars['Close'].to_numpy().ravel().astype(float)
-        if len(closes) < self.slow:
-            return None
         fast_now = np.mean(closes[-self.fast:])
         slow_now = np.mean(closes[-self.slow:])
         fast_prev = np.mean(closes[-(self.fast+1):-1])

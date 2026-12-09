@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEPSE QuantFlow</title>
+<meta name="description" content="Practise testing trading strategies for Nepal's stock market, with fees included. Free demo, simulated prices.">
+<meta property="og:title" content="NEPSE QuantFlow">
+<meta property="og:description" content="Practise testing trading strategies for Nepal's stock market, with fees included. Free demo, simulated prices.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA the fee slip a broker hands you; PICTURE the live fee breakdown; COLOUR the app's own red, ink and white; TYPE Inter, as in the app */
+:root { --red: #dc2626; --ink: #0f172a; --mute: #475569; --line: #e2e8f0; --soft: #f8fafc; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+body { font: 16px/1.6 'Inter', system-ui, sans-serif; color: var(--ink); background: #fff; overflow-x: clip; }
+a { color: inherit; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: max(5vw, 18px); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+.brand { font-weight: 800; font-size: 1.1rem; text-decoration: none; }
+.brand span { color: var(--red); }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
+h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { max-width: 62ch; }
+.lead { font-size: 1.12rem; color: var(--mute); margin-top: 18px; }
+.btn { display: inline-block; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; padding: 13px 24px; border-radius: 10px; white-space: nowrap; }
+.btn:hover { background: #b91c1c; }
+.btn.small { padding: 9px 16px; font-size: 0.92rem; background: var(--ink); }
+.btn.small:hover { background: #1e293b; }
+a:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; padding-block: clamp(28px, 5vw, 72px); }
+.hero .btn { margin-top: 26px; }
+.fine { font-size: 0.88rem; color: var(--mute); margin-top: 12px; }
+.slip { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 3vw, 32px); }
+.slip label { display: block; font-weight: 600; margin-bottom: 8px; }
+.amount { display: flex; align-items: center; border: 2px solid var(--line); border-radius: 10px; background: #fff; padding-left: 14px; color: var(--mute); }
+.amount input { flex: 1; border: 0; background: none; font: 700 1.25rem 'Inter', sans-serif; color: var(--ink); padding: 11px 12px; border-radius: 8px; }
+input[type=range] { width: 100%; accent-color: var(--red); margin-top: 14px; height: 28px; }
+.total { font-size: clamp(2.3rem, 5vw, 3.3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--red); margin-top: 14px; }
+.bar { display: flex; height: 18px; border-radius: 5px; overflow: hidden; margin: 16px 0 12px; gap: 2px; }
+.bar i { display: block; min-width: 3px; }
+.slip table { width: 100%; border-collapse: collapse; }
+.slip td { padding: 8px 0; border-top: 1px solid var(--line); }
+.slip td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.key { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 9px; }
+.c1 { background: var(--red); } .c2 { background: var(--ink); } .c3 { background: #94a3b8; }
+.run { background: var(--ink); color: #fff; padding-block: clamp(40px, 6vw, 80px); }
+.run p { color: #cbd5e1; margin-top: 12px; }
+.figure { position: relative; height: 340px; margin-top: 26px; }
+.figure svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.figure text { font: 500 13px 'Inter', sans-serif; fill: #cbd5e1; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 18px; }
+.legend b { font-variant-numeric: tabular-nums; }
+.tools { padding-block: clamp(40px, 6vw, 80px); }
+.tools dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 40px; margin-top: 30px; }
+.tools dt { font-weight: 700; border-top: 2px solid var(--ink); padding-top: 12px; }
+.tools dd { margin: 4px 0 0; color: var(--mute); }
+.honest { background: #fef2f2; padding-block: clamp(36px, 5vw, 64px); }
+.honest .wrap { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px 56px; }
+.honest ul { padding-left: 20px; display: grid; gap: 10px; max-width: 64ch; }
+.end { padding-block: clamp(40px, 6vw, 80px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; }
+footer { border-top: 1px solid var(--line); color: var(--mute); font-size: 0.9rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 22px; }
+@media (max-width: 820px) {
+  .hero, .honest .wrap { grid-template-columns: 1fr; }
+  .tools dl { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) { .tools dl { grid-template-columns: 1fr; } .figure { height: 270px; } }
+</style>
+</head>
+<body>
+{% set start = '/market' if signed_in else '/demo' %}
+{% set start_label = 'Open the app' if signed_in else 'Try the demo' %}
+<header><div class="wrap">
+  <a class="brand" href="/">NEPSE <span>QuantFlow</span></a>
+  <a class="btn small" href="{{ start }}">{{ start_label }}</a>
+</div></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Test your NEPSE trading idea before you pay for it</h1>
+    <p class="lead">Every trade on Nepal's stock exchange costs you on the way in and again on the way out. QuantFlow runs a strategy through years of practice prices with those fees included, so you can see what would be left.</p>
+    <a class="btn" href="{{ start }}">{{ start_label }}</a>
+    <p class="fine">Free, with no account. Prices in the app are simulated.</p>
+  </div>
+  <div class="slip">
+    <label for="amount">If you buy and later sell shares worth</label>
+    <div class="amount"><span>NPR</span><input id="amount" type="text" inputmode="numeric" autocomplete="off" value="1,00,000"></div>
+    <input id="slide" type="range" min="5000" max="1000000" step="5000" value="100000" aria-label="Trade value in rupees">
+    <div class="total" id="total" aria-live="polite"></div>
+    <div id="rise"></div>
+    <div class="bar" aria-hidden="true"><i class="c1" id="b1"></i><i class="c2" id="b2"></i><i class="c3" id="b3"></i></div>
+    <table>
+      <tr><td><span class="key c1"></span>Broker commission, {{ '%g' % (costs.BROKER_COMMISSION * 100) }}% each way</td><td id="f1"></td></tr>
+      <tr><td><span class="key c2"></span>SEBON fee, {{ '%g' % (costs.SEBON_FEE * 100) }}% each way</td><td id="f2"></td></tr>
+      <tr><td><span class="key c3"></span>DP charge, NPR {{ costs.DP_CHARGE }} each way</td><td id="f3"></td></tr>
+    </table>
+    <p class="fine">Uses the app's fee settings. Actual commission varies with trade size, and capital gains tax is extra.</p>
+  </div>
+</section>
+
+<section class="run"><div class="wrap">
+  <h2>See a strategy next to simply holding</h2>
+  <p>This is the app's own engine trading NPR 1,00,000 of NABIL on simulated prices: one run follows moving averages, the other buys once and waits. The strategy made {{ sample.strategy.total_trades }} trades and paid fees on each one.</p>
+  <div class="figure"><svg id="chart" role="img" aria-label="Portfolio value over time for both runs, on simulated prices"></svg></div>
+  <div class="legend">
+    <span><span class="key" style="background:#f87171"></span>Moving averages: <b>{{ '%+.1f' % sample.strategy.total_return }}%</b>, worst drop {{ sample.strategy.max_drawdown }}%</span>
+    <span><span class="key" style="background:#e2e8f0"></span>Buy and hold: <b>{{ '%+.1f' % sample.hold.total_return }}%</b>, worst drop {{ sample.hold.max_drawdown }}%</span>
+  </div>
+</div></section>
+
+<section class="wrap tools">
+  <h2>What you can do in the demo</h2>
+  <dl>
+    <div><dt>Backtest</dt><dd>Run moving average, RSI, Bollinger or buy-and-hold on any of {{ total_stocks }} stocks in {{ total_sectors }} sectors.</dd></div>
+    <div><dt>Compare</dt><dd>Put several stocks through the same strategy and rank them by risk-adjusted return.</dd></div>
+    <div><dt>Optimise</dt><dd>Try dozens of settings at once and see how much the result depends on the choice.</dd></div>
+    <div><dt>Walk forward</dt><dd>Check whether what worked in one year still worked in the months after it.</dd></div>
+    <div><dt>Build your own</dt><dd>Combine price, RSI, volume and band conditions into your own entry and exit rules.</dd></div>
+    <div><dt>Learn</dt><dd>Read plain explanations of Sharpe ratio, drawdown and win rate, written for beginners.</dd></div>
+  </dl>
+</section>
+
+<section class="honest"><div class="wrap">
+  <h2>What it doesn't do</h2>
+  <ul>
+    <li><strong>The prices aren't real.</strong> Stock names are real NEPSE listings, but every price is made up, so results say nothing about how a company's shares performed.</li>
+    <li><strong>It can't place trades.</strong> There is no link to a broker or your Demat account.</li>
+    <li><strong>It isn't financial advice.</strong> Use it to learn how testing works, not to pick shares.</li>
+  </ul>
+</div></section>
+
+<section class="wrap end">
+  <h2>Run your first test in about a minute</h2>
+  <a class="btn" href="{{ start }}">{{ start_label }}</a>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>Built by Pratyush Pokharel, Chandigarh University</span>
+  <a href="https://github.com/PRATYUSH-POKHAREL/nepse-quantflow">Source code on GitHub</a>
+</div></footer>
+
+<script>
+{
+  const RATE = {{ costs.BROKER_COMMISSION }}, SEBON = {{ costs.SEBON_FEE }}, DP = {{ costs.DP_CHARGE }};
+  const $ = id => document.getElementById(id);
+  const npr = n => 'NPR ' + Math.round(n).toLocaleString('en-IN');
+  const amount = $('amount'), slide = $('slide');
+
+  function show(v) {
+    const f = [2 * v * RATE, 2 * v * SEBON, 2 * DP], total = f[0] + f[1] + f[2];
+    // Price rise needed so the sale, after its own fees, returns everything spent.
+    const rise = ((v * (1 + RATE + SEBON) + 2 * DP) / (1 - RATE - SEBON) / v - 1) * 100;
+    $('total').textContent = v ? npr(total) + ' in fees' : 'Enter an amount';
+    $('rise').textContent = v ? `The price has to rise ${rise.toFixed(2)}% before you break even.` : '';
+    f.forEach((x, i) => { $('f' + (i + 1)).textContent = v ? npr(x) : ''; $('b' + (i + 1)).style.flexGrow = v ? x / total : 0; });
+  }
+  amount.addEventListener('input', () => {
+    const v = Math.min(Number(amount.value.replace(/\D/g, '')), 1e9);
+    amount.value = v ? v.toLocaleString('en-IN') : '';
+    slide.value = v; show(v);
+  });
+  slide.addEventListener('input', () => { amount.value = Number(slide.value).toLocaleString('en-IN'); show(Number(slide.value)); });
+  show(100000);
+
+  const runs = [{{ sample.hold.equity_curve | tojson }}, {{ sample.strategy.equity_curve | tojson }}];
+  const colours = ['#e2e8f0', '#f87171'], svg = $('chart');
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, left = 78, bottom = 28, top = 10;
+    const all = runs.flat().map(p => p.equity), step = 50000;
+    const lo = Math.floor(Math.min(...all) / step) * step, hi = Math.ceil(Math.max(...all) / step) * step;
+    const n = runs[0].length, x = i => left + i / (n - 1) * (W - left - 4), y = v => top + (hi - v) / (hi - lo) * (H - top - bottom);
+    let out = '';
+    for (let v = lo; v <= hi; v += step) out += `<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#334155"/><text x="0" y="${y(v) + 4}">${v.toLocaleString('en-IN')}</text>`;
+    let year = '';
+    runs[0].forEach((p, i) => {
+      const yr = p.date.slice(0, 4);
+      if (yr !== year && (W > 520 || yr % 2 === 0) && x(i) < W - 34) out += `<text x="${x(i)}" y="${H - 6}">${yr}</text>`;
+      year = yr;
+    });
+    runs.forEach((r, k) => out += `<polyline fill="none" stroke="${colours[k]}" stroke-width="2.2" stroke-linejoin="round" points="${r.map((p, i) => x(i).toFixed(1) + ',' + y(p.equity).toFixed(1)).join(' ')}"/>`);
+    svg.innerHTML = out;
+  };
+  const watcher = new ResizeObserver(draw);
+  watcher.observe(svg);
+}
+</script>
+</body>
+</html>

@@ -1,15 +1,59 @@
 """
 NEPSE Data Handler
-Handles downloading, caching, and streaming Nepali stock data.
-Falls back to realistic synthetic data when Yahoo Finance is unavailable.
+Streams SIMULATED daily prices for NEPSE stocks.
+
+There is no free, official NEPSE price feed (Yahoo Finance does not carry these
+stocks), so each stock gets one fixed, made-up price history. The same stock and
+date always give the same price, whatever date range is asked for. To use real
+prices, replace price_history() with a licensed data source.
 """
 
-import pandas as pd
-import numpy as np
-import yfinance as yf
-import os
+from functools import lru_cache
+import zlib
 
-CACHE_DIR = 'cache'
+import numpy as np
+import pandas as pd
+
+HISTORY_START = '2010-01-01'
+HISTORY_END = '2030-12-31'
+
+# Rough starting price levels (NPR); anything not listed starts at 500.
+BASE_PRICES = {
+    'NABIL': 820, 'NICA': 680, 'GBIME': 340, 'NIMB': 420,
+    'SCB': 650, 'HBL': 420, 'EBL': 520, 'SANIMA': 340,
+    'PRVU': 280, 'MBL': 300, 'NBL': 320, 'SBI': 380,
+    'NTC': 920, 'CHCL': 580, 'API': 310, 'UPPER': 430,
+    'NLIC': 2100, 'LICN': 1600, 'CIT': 2400, 'HIDCL': 320,
+    'SHIVM': 560, 'UNL': 42000,
+    'MNBBL': 380, 'CBBL': 1200, 'NIFRA': 290,
+    'PRIN': 1800, 'IGI': 450, 'NIL': 520,
+}
+
+
+@lru_cache(maxsize=128)
+def price_history(symbol):
+    """The full simulated OHLCV history for one stock."""
+    dates = pd.date_range(HISTORY_START, HISTORY_END, freq='B')
+    n = len(dates)
+    base = BASE_PRICES.get(symbol, 500)
+    rng = np.random.default_rng(zlib.crc32(symbol.encode()))
+
+    # Random walk with a per-stock drift and a weak pull back to the base price.
+    drift = rng.choice([-0.0002, -0.0001, 0.0, 0.0001, 0.0002, 0.0003])
+    returns = rng.normal(drift, 0.016, n)
+    log_price = np.zeros(n)
+    for i in range(1, n):
+        log_price[i] = log_price[i - 1] * 0.9995 + returns[i]
+    close = base * np.exp(log_price)
+
+    open_ = np.concatenate(([base], close[:-1])) * (1 + rng.normal(0, 0.004, n))
+    return pd.DataFrame({
+        'Open': open_,
+        'High': np.maximum(open_, close) * (1 + np.abs(rng.normal(0, 0.008, n))),
+        'Low': np.minimum(open_, close) * (1 - np.abs(rng.normal(0, 0.008, n))),
+        'Close': close,
+        'Volume': rng.integers(1000, 100000, n),
+    }, index=dates)
 
 
 class NEPALDataHandler:
@@ -20,109 +64,10 @@ class NEPALDataHandler:
         self.start = start_date
         self.end = end_date
         self.current_idx = 0
-        self.data = None
-        self.timestamps = []
-
-        os.makedirs(CACHE_DIR, exist_ok=True)
-        self._load()
-
-    def _cache_path(self):
-        safe_symbol = self.symbol.replace('/', '_').replace('.', '_')
-        return f"{CACHE_DIR}/{safe_symbol}_{self.start}_{self.end}.csv"
-
-    def _load(self):
-        path = self._cache_path()
-
-        if os.path.exists(path):
-            print(f"  📦 {self.symbol} (cached)")
-            self.data = pd.read_csv(path, index_col=0, parse_dates=True)
-        else:
-            print(f"  ⬇️  {self.symbol} (downloading)")
-            self.data = self._try_download()
-
-            if self.data is None or self.data.empty:
-                print(f"  🔧 {self.symbol} (generating synthetic)")
-                self.data = self._generate_data()
-
-            if self.data is not None and not self.data.empty:
-                self.data.to_csv(path)
-
-        if self.data is None or self.data.empty:
-            raise ValueError(f"No data for {self.symbol}")
-
+        self.data = price_history(self.symbol).loc[start_date:end_date]
+        if self.data.empty:
+            raise ValueError(f"No data for {self.symbol} between {start_date} and {end_date}")
         self.timestamps = self.data.index.tolist()
-        print(f"  ✅ {self.symbol}: {len(self.timestamps)} bars | {self.timestamps[0].date()} to {self.timestamps[-1].date()}")
-
-    def _try_download(self):
-        """Try Yahoo Finance with .NP suffix."""
-        yf_symbol = f"{self.symbol}.NP"
-        try:
-            df = yf.download(yf_symbol, start=self.start, end=self.end, progress=False, auto_adjust=True)
-            if df is not None and not df.empty:
-                if isinstance(df.columns, pd.MultiIndex):
-                    df.columns = df.columns.get_level_values(0)
-                if 'Close' in df.columns:
-                    return df
-        except Exception:
-            pass
-        return None
-
-    def _generate_data(self):
-        """
-        Generate realistic NEPSE synthetic data.
-        Based on actual NEPSE characteristics:
-        - Trading hours: 11 AM - 3 PM (Sun-Thu)
-        - Circuit breakers: +/- 10% for most stocks
-        - Generally moderate volatility
-        """
-        # Use Nepal business days (Sun-Thu) - approximate with all weekdays
-        dates = pd.date_range(start=self.start, end=self.end, freq='B')
-        n = len(dates)
-
-        # Realistic base prices for NEPSE stocks
-        base_prices = {
-            'NABIL': 820, 'NICA': 680, 'GBIME': 340, 'NIMB': 420,
-            'SCB': 650, 'HBL': 420, 'EBL': 520, 'SANIMA': 340,
-            'PRVU': 280, 'MBL': 300, 'NBL': 320, 'SBI': 380,
-            'NTC': 920, 'CHCL': 580, 'API': 310, 'UPPER': 430,
-            'NLIC': 2100, 'LICN': 1600, 'CIT': 2400, 'HIDCL': 320,
-            'SHIVM': 560, 'UNL': 42000,
-            'MNBBL': 380, 'CBBL': 1200, 'NIFRA': 290,
-            'PRIN': 1800, 'IGI': 450, 'NIL': 520,
-        }
-
-        base = base_prices.get(self.symbol, 500)
-
-        np.random.seed(hash(self.symbol) % 2**31)
-
-        # Daily returns with slight positive drift and moderate volatility
-        daily_returns = np.random.normal(0.0002, 0.016, n)
-        daily_returns[0] = 0
-
-        # Add market trend
-        trend_options = [-0.25, -0.10, 0.0, 0.10, 0.25, 0.40]
-        trend = np.random.choice(trend_options)
-        trend_line = np.linspace(0, trend, n)
-        daily_returns = daily_returns + trend_line * 0.002
-
-        # Generate prices
-        prices = base * np.exp(np.cumsum(daily_returns))
-        prices = np.clip(prices, base * 0.3, base * 3)  # Keep realistic
-
-        # Build OHLC DataFrame
-        df = pd.DataFrame(index=dates)
-        df['Close'] = prices
-        df['Open'] = np.roll(prices, 1)
-        df['Open'].iloc[0] = base
-        df['Open'] = df['Open'] * (1 + np.random.normal(0, 0.004, n))
-
-        noise_high = np.abs(np.random.normal(0, 0.008, n))
-        noise_low = np.abs(np.random.normal(0, 0.008, n))
-        df['High'] = np.maximum(df['Open'], df['Close']) * (1 + noise_high)
-        df['Low'] = np.minimum(df['Open'], df['Close']) * (1 - noise_low)
-        df['Volume'] = np.random.randint(1000, 100000, n)
-
-        return df
 
     @property
     def current_time(self):

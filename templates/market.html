@@ -355,6 +355,7 @@
     </style>
 </head>
 <body>
+    {% include '_sim_banner.html' %}
 
     <!-- Top Bar -->
     <div class="topbar">
@@ -384,7 +385,7 @@
         <div class="freshness">
             <span>
                 <span class="live-dot"></span>
-                Auto-refreshes every 60s · <span id="secondsAgo">0s ago</span>
+                Simulated market · refreshes every 60s · <span id="secondsAgo">0s ago</span>
             </span>
         </div>
 
@@ -493,7 +494,7 @@
             document.getElementById('indexBanner').innerHTML = `
                 <div class="left-side">
                     <div class="index-header">
-                        <span class="index-label">NEPSE Index</span>
+                        <span class="index-label">NEPSE Index (simulated)</span>
                         <span class="market-status ${d.market_open ? 'market-open' : 'market-closed'}">
                             ${d.market_open ? '● Market Open' : '○ Market Closed'}
                         </span>

@@ -257,6 +257,7 @@
     </style>
 </head>
 <body>
+    {% include '_sim_banner.html' %}
 
     <!-- Top Bar -->
     <div class="topbar">
@@ -289,11 +290,11 @@
         <div class="slide active" id="slide1">
             <div class="icon-big">🇳🇵</div>
             <h1>Welcome to NEPSE QuantFlow</h1>
-            <p class="subtitle">Nepal's first professional backtesting platform for the stock market.</p>
+            <p class="subtitle">A practice ground for testing trading strategies on Nepal's stock market.</p>
             
             <div class="info-single">
                 <h3>What is this platform?</h3>
-                <p>NEPSE QuantFlow lets you <strong>test trading strategies on historical Nepali stock data</strong> without risking a single rupee. It's like a flight simulator for stock trading — you practice with past data before trading with real money.</p>
+                <p>NEPSE QuantFlow lets you <strong>test trading strategies on simulated prices for Nepali stocks</strong> without risking a single rupee. It's like a flight simulator for stock trading: the prices are made up, but the fees and the rules work the way they do in a backtest on real data.</p>
             </div>
             
             <div class="info-single">
@@ -425,7 +426,7 @@
             
             <div class="info-single">
                 <h3>2. Set Date Range</h3>
-                <p>Select any period from <strong>2020 to 2026</strong>. Longer periods give more reliable results. Include both bull and bear markets to see how your strategy handles different conditions.</p>
+                <p>Select any period from <strong>2020 to 2026</strong>. Prices are simulated, so dates don't match real market events. Try several periods and stocks to see how much results change.</p>
             </div>
             
             <div class="info-single">
