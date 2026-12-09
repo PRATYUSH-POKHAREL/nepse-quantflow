@@ -3,8 +3,8 @@ services:
     name: nepse-quantflow
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
-    healthCheckPath: /login
+    startCommand: python app.py
+    healthCheckPath: /healthz
     envVars:
       - key: SECRET_KEY
         generateValue: true

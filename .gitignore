@@ -6,7 +6,12 @@ cache/
 exports/
 portfolios/
 *.png
+!docs/*.png
 *.csv
 *.pdf
 google_credentials.json
 .vercel
+PITCH.md
+CV.md
+.pytest_cache/
+.ruff_cache/

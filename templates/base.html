@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{% endblock %} | NEPSE QuantFlow</title>
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="sim" role="note"><strong>Simulated data.</strong> Built-in prices are made up for practice, not real NEPSE data. Nothing here is financial advice.</div>
+<header class="top"><div class="in">
+  <a class="brand" href="/">NEPSE <b>QuantFlow</b></a>
+  <nav aria-label="Main">
+    {% for key, name in [('dashboard', 'Backtest'), ('compare', 'Compare'), ('optimizer', 'Optimise'), ('walkforward', 'Walk forward'), ('builder', 'Builder'), ('data', 'My data'), ('market', 'Market'), ('portfolio', 'Portfolio'), ('alerts', 'Alerts'), ('learn', 'Learn')] %}
+    <a href="/{{ key }}" {% if active == key %}class="on" aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+  <div class="who">{{ user_name }} <a href="/logout">Sign out</a></div>
+</div></header>
+<main>
+  <div id="message" class="msg" role="alert" hidden></div>
+  {% block content %}{% endblock %}
+</main>
+<footer>Built by Pratyush Pokharel. <a href="https://github.com/PRATYUSH-POKHAREL/nepse-quantflow">Source code</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block script %}{% endblock %}
+<script>{ const tab = $('.top nav .on'); if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 60; }</script>
+</body>
+</html>

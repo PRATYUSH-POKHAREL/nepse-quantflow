@@ -7,6 +7,7 @@
 <meta name="description" content="Practise testing trading strategies for Nepal's stock market, with fees included. Free demo, simulated prices.">
 <meta property="og:title" content="NEPSE QuantFlow">
 <meta property="og:description" content="Practise testing trading strategies for Nepal's stock market, with fees included. Free demo, simulated prices.">
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* IDEA the fee slip a broker hands you; PICTURE the live fee breakdown; COLOUR the app's own red, ink and white; TYPE Inter, as in the app */
@@ -69,7 +70,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 </style>
 </head>
 <body>
-{% set start = '/market' if signed_in else '/demo' %}
+{% set start = '/dashboard' if signed_in else '/demo' %}
 {% set start_label = 'Open the app' if signed_in else 'Try the demo' %}
 <header><div class="wrap">
   <a class="brand" href="/">NEPSE <span>QuantFlow</span></a>
@@ -92,47 +93,48 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <div id="rise"></div>
     <div class="bar" aria-hidden="true"><i class="c1" id="b1"></i><i class="c2" id="b2"></i><i class="c3" id="b3"></i></div>
     <table>
-      <tr><td><span class="key c1"></span>Broker commission, {{ '%g' % (costs.BROKER_COMMISSION * 100) }}% each way</td><td id="f1"></td></tr>
-      <tr><td><span class="key c2"></span>SEBON fee, {{ '%g' % (costs.SEBON_FEE * 100) }}% each way</td><td id="f2"></td></tr>
+      <tr><td><span class="key c1"></span>Broker commission, <span id="rate"></span> each way</td><td id="f1"></td></tr>
+      <tr><td><span class="key c2"></span>SEBON fee, {{ '%.3f' % (costs.SEBON_RATE * 100) }}% each way</td><td id="f2"></td></tr>
       <tr><td><span class="key c3"></span>DP charge, NPR {{ costs.DP_CHARGE }} each way</td><td id="f3"></td></tr>
     </table>
-    <p class="fine">Uses the app's fee settings. Actual commission varies with trade size, and capital gains tax is extra.</p>
+    <p class="fine">Standard rates checked in December 2026. Your broker may charge less. Capital gains tax is extra, and the backtests include it.</p>
   </div>
 </section>
 
 <section class="run"><div class="wrap">
-  <h2>See a strategy next to simply holding</h2>
-  <p>This is the app's own engine trading NPR 1,00,000 of NABIL on simulated prices: one run follows moving averages, the other buys once and waits. The strategy made {{ sample.strategy.total_trades }} trades and paid fees on each one.</p>
+  {% set s, h = sample.strategy, sample.hold %}
+  <h2>{% if s.total_return < h.total_return %}Here, doing nothing beat a popular strategy{% else %}See a strategy next to simply holding{% endif %}</h2>
+  <p>This is the app's own engine trading NPR 1,00,000 of NABIL on simulated prices. One run follows 20 and 50-day averages, and the other buys once and waits. The strategy closed {{ s.closed_trades }} trades and paid NPR {{ '{:,.0f}'.format(s.total_fees + s.total_tax) }} in fees and tax.</p>
   <div class="figure"><svg id="chart" role="img" aria-label="Portfolio value over time for both runs, on simulated prices"></svg></div>
   <div class="legend">
-    <span><span class="key" style="background:#f87171"></span>Moving averages: <b>{{ '%+.1f' % sample.strategy.total_return }}%</b>, worst drop {{ sample.strategy.max_drawdown }}%</span>
-    <span><span class="key" style="background:#e2e8f0"></span>Buy and hold: <b>{{ '%+.1f' % sample.hold.total_return }}%</b>, worst drop {{ sample.hold.max_drawdown }}%</span>
+    <span><span class="key" style="background:#f87171"></span>Moving averages: <b>{{ '%+.1f' % sample.strategy.total_return }}%</b>, worst drop {{ '%.1f' % sample.strategy.max_drawdown }}%</span>
+    <span><span class="key" style="background:#e2e8f0"></span>Buy and hold: <b>{{ '%+.1f' % sample.hold.total_return }}%</b>, worst drop {{ '%.1f' % sample.hold.max_drawdown }}%</span>
   </div>
 </div></section>
 
 <section class="wrap tools">
   <h2>What you can do in the demo</h2>
   <dl>
-    <div><dt>Backtest</dt><dd>Run moving average, RSI, Bollinger or buy-and-hold on any of {{ total_stocks }} stocks in {{ total_sectors }} sectors.</dd></div>
-    <div><dt>Compare</dt><dd>Put several stocks through the same strategy and rank them by risk-adjusted return.</dd></div>
-    <div><dt>Optimise</dt><dd>Try dozens of settings at once and see how much the result depends on the choice.</dd></div>
-    <div><dt>Walk forward</dt><dd>Check whether what worked in one year still worked in the months after it.</dd></div>
-    <div><dt>Build your own</dt><dd>Combine price, RSI, volume and band conditions into your own entry and exit rules.</dd></div>
-    <div><dt>Learn</dt><dd>Read plain explanations of Sharpe ratio, drawdown and win rate, written for beginners.</dd></div>
+    <div><dt>Backtest</dt><dd>Run four strategies on {{ total_stocks }} stocks in {{ total_sectors }} sectors. Trades fill at the next day's open, never at a price you couldn't have had.</dd></div>
+    <div><dt>Optimise</dt><dd>Try up to 64 settings at once, then see how the winner did on dates it never saw.</dd></div>
+    <div><dt>Walk forward</dt><dd>Re-tune every six months and trade only on unseen data, the way you'd have to in real life.</dd></div>
+    <div><dt>Build your own</dt><dd>Combine averages, RSI, bands, breakouts and volume into your own rules, without code.</dd></div>
+    <div><dt>Use your own prices</dt><dd>Upload a CSV file of daily prices and run every test on it.</dd></div>
+    <div><dt>Judge the luck</dt><dd>Each result shows the range its Sharpe ratio could plausibly fall in, so one good run doesn't fool you.</dd></div>
   </dl>
 </section>
 
 <section class="honest"><div class="wrap">
   <h2>What it doesn't do</h2>
   <ul>
-    <li><strong>The prices aren't real.</strong> Stock names are real NEPSE listings, but every price is made up, so results say nothing about how a company's shares performed.</li>
+    <li><strong>The built-in prices aren't real.</strong> Company names are real NEPSE listings, but their prices are made up, so results say nothing about how those shares performed. Upload your own file to test real ones.</li>
     <li><strong>It can't place trades.</strong> There is no link to a broker or your Demat account.</li>
     <li><strong>It isn't financial advice.</strong> Use it to learn how testing works, not to pick shares.</li>
   </ul>
 </div></section>
 
 <section class="wrap end">
-  <h2>Run your first test in about a minute</h2>
+  <h2>Your first result is one click away</h2>
   <a class="btn" href="{{ start }}">{{ start_label }}</a>
 </section>
 </main>
@@ -144,17 +146,23 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 
 <script>
 {
-  const RATE = {{ costs.BROKER_COMMISSION }}, SEBON = {{ costs.SEBON_FEE }}, DP = {{ costs.DP_CHARGE }};
+  const SLABS = {{ slabs | tojson }}, MIN = {{ costs.MIN_COMMISSION }}, SEBON = {{ costs.SEBON_RATE }}, DP = {{ costs.DP_CHARGE }};
+  const rate = v => SLABS.find(([limit]) => limit === null || v <= limit)[1];
+  const commission = v => Math.max(v * rate(v), MIN);
+  const cost = v => commission(v) + v * SEBON + DP;
   const $ = id => document.getElementById(id);
   const npr = n => 'NPR ' + Math.round(n).toLocaleString('en-IN');
   const amount = $('amount'), slide = $('slide');
 
   function show(v) {
-    const f = [2 * v * RATE, 2 * v * SEBON, 2 * DP], total = f[0] + f[1] + f[2];
+    const f = [2 * commission(v), 2 * v * SEBON, 2 * DP], total = f[0] + f[1] + f[2];
     // Price rise needed so the sale, after its own fees, returns everything spent.
-    const rise = ((v * (1 + RATE + SEBON) + 2 * DP) / (1 - RATE - SEBON) / v - 1) * 100;
+    let sale = v + total;
+    for (let i = 0; i < 20; i++) sale = v + cost(v) + cost(sale);
+    const rise = (sale / v - 1) * 100;
     $('total').textContent = v ? npr(total) + ' in fees' : 'Enter an amount';
     $('rise').textContent = v ? `The price has to rise ${rise.toFixed(2)}% before you break even.` : '';
+    $('rate').textContent = v ? (rate(v) * 100).toFixed(2) + '%' : '';
     f.forEach((x, i) => { $('f' + (i + 1)).textContent = v ? npr(x) : ''; $('b' + (i + 1)).style.flexGrow = v ? x / total : 0; });
   }
   amount.addEventListener('input', () => {
@@ -165,22 +173,22 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   slide.addEventListener('input', () => { amount.value = Number(slide.value).toLocaleString('en-IN'); show(Number(slide.value)); });
   show(100000);
 
-  const runs = [{{ sample.hold.equity_curve | tojson }}, {{ sample.strategy.equity_curve | tojson }}];
+  const dates = {{ sample.hold.dates | tojson }}, runs = [{{ sample.hold.equity | tojson }}, {{ sample.strategy.equity | tojson }}];
   const colours = ['#e2e8f0', '#f87171'], svg = $('chart');
   const draw = () => {
     const W = svg.clientWidth, H = svg.clientHeight, left = 78, bottom = 28, top = 10;
-    const all = runs.flat().map(p => p.equity), step = 50000;
+    const all = runs.flat(), step = 50000;
     const lo = Math.floor(Math.min(...all) / step) * step, hi = Math.ceil(Math.max(...all) / step) * step;
     const n = runs[0].length, x = i => left + i / (n - 1) * (W - left - 4), y = v => top + (hi - v) / (hi - lo) * (H - top - bottom);
     let out = '';
     for (let v = lo; v <= hi; v += step) out += `<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#334155"/><text x="0" y="${y(v) + 4}">${v.toLocaleString('en-IN')}</text>`;
     let year = '';
-    runs[0].forEach((p, i) => {
-      const yr = p.date.slice(0, 4);
+    dates.forEach((date, i) => {
+      const yr = date.slice(0, 4);
       if (yr !== year && (W > 520 || yr % 2 === 0) && x(i) < W - 34) out += `<text x="${x(i)}" y="${H - 6}">${yr}</text>`;
       year = yr;
     });
-    runs.forEach((r, k) => out += `<polyline fill="none" stroke="${colours[k]}" stroke-width="2.2" stroke-linejoin="round" points="${r.map((p, i) => x(i).toFixed(1) + ',' + y(p.equity).toFixed(1)).join(' ')}"/>`);
+    runs.forEach((r, k) => out += `<polyline fill="none" stroke="${colours[k]}" stroke-width="2.2" stroke-linejoin="round" points="${r.map((p, i) => x(i).toFixed(1) + ',' + y(p).toFixed(1)).join(' ')}"/>`);
     svg.innerHTML = out;
   };
   const watcher = new ResizeObserver(draw);

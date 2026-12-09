@@ -1,8 +1,4 @@
-"""
-NEPSE Stock Database
-50+ actively traded stocks on Nepal Stock Exchange.
-Categorized by sector with real market data.
-"""
+"""Names and sectors of 59 companies listed on the Nepal Stock Exchange."""
 
 NEPAL_STOCKS = [
     # ==========================================
@@ -114,10 +110,6 @@ def get_all_stocks():
     """Return all NEPSE stocks."""
     return NEPAL_STOCKS
 
-def get_all_symbols():
-    """Return list of all stock symbols."""
-    return [s['symbol'] for s in NEPAL_STOCKS]
-
 def get_stock(symbol):
     """Get full info for a stock by symbol."""
     for s in NEPAL_STOCKS:
@@ -127,7 +119,7 @@ def get_stock(symbol):
 
 def get_sectors():
     """Get all unique sectors sorted alphabetically."""
-    return sorted(list(set(s['sector'] for s in NEPAL_STOCKS)))
+    return sorted({s['sector'] for s in NEPAL_STOCKS})
 
 def get_stocks_by_sector(sector):
     """Filter stocks by sector."""
@@ -139,12 +131,3 @@ def search_stocks(query):
     """Search stocks by name or symbol."""
     q = query.lower()
     return [s for s in NEPAL_STOCKS if q in s['name'].lower() or q in s['symbol'].lower()]
-
-def get_market_summary():
-    """Get total market overview."""
-    return {
-        "total_stocks": len(NEPAL_STOCKS),
-        "sectors": len(get_sectors()),
-        "sector_list": get_sectors(),
-        "stocks_by_sector": {s: len(get_stocks_by_sector(s)) for s in get_sectors()}
-    }

@@ -1,0 +1,34 @@
+{% macro stock(id='symbol', first=None) %}<select id="{{ id }}" class="stock">
+{% if first %}<option value="">{{ first }}</option>{% endif %}
+{% for sector, items in stock_groups %}<optgroup label="{{ sector }}">{% for s in items %}<option value="{{ s.symbol }}"{% if not first and s.symbol == 'NABIL' %} selected{% endif %}>{{ s.symbol }}, {{ s.name }}</option>{% endfor %}</optgroup>{% endfor %}
+</select>{% endmacro %}
+
+{% macro strategy(hold=True) %}
+<div><label for="strategy">Strategy</label><select id="strategy">
+  <option value="ma_crossover">Moving averages</option><option value="rsi">RSI</option><option value="bollinger">Bollinger bands</option>
+  {% if hold %}<option value="buy_hold">Buy and hold</option>{% endif %}
+</select></div>{% endmacro %}
+
+{% macro params() %}
+{% for owner, name, text, value, step in [('ma_crossover', 'fast_ma', 'Fast average (days)', 20, 1), ('ma_crossover', 'slow_ma', 'Slow average (days)', 50, 1), ('rsi', 'rsi_period', 'RSI period (days)', 14, 1), ('rsi', 'rsi_oversold', 'Buy above', 35, 1), ('rsi', 'rsi_overbought', 'Sell below', 65, 1), ('bollinger', 'bb_period', 'Band period (days)', 20, 1), ('bollinger', 'bb_std', 'Band width (SD)', 2, 0.1)] %}
+<div data-for="{{ owner }}"><label for="{{ name }}">{{ text }}</label><input type="number" id="{{ name }}" name="{{ name }}" value="{{ value }}" step="{{ step }}"></div>
+{% endfor %}{% endmacro %}
+
+{% macro dates() %}
+<div><label for="start">From</label><input type="date" id="start" value="2020-01-01"></div>
+<div><label for="end">To</label><input type="date" id="end" value="{{ today }}"></div>
+<div><label for="capital">Starting cash (NPR)</label><input type="number" id="capital" value="100000" min="1000" step="1000"></div>{% endmacro %}
+
+{% macro result() %}
+<div id="results" hidden>
+  <div class="card"><p class="finding" id="finding"></p></div>
+  <div id="figures"></div>
+  <div class="card"><h2>Account value</h2><div class="chart"><canvas id="equity"></canvas></div></div>
+  <div class="card"><h2>How far below its peak</h2><div class="chart short"><canvas id="falls"></canvas></div></div>
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px"><h2>Every trade</h2>
+      <div class="row"><button class="ghost small" id="csv">Download CSV</button><button class="ghost small" id="pdf">Download PDF</button></div></div>
+    <div class="scroll tall"><table><thead><tr><th>Date</th><th>Action</th><th class="num">Shares</th><th class="num">Price</th><th class="num">Fees</th><th class="num">Tax</th><th class="num">Profit after costs</th></tr></thead><tbody id="orders"></tbody></table></div>
+  </div>
+  <p class="note">Signals use the day's close and trade at the next day's open. Open positions are valued at the last close, before any selling cost. Today's fee and tax rates are applied to every year.</p>
+</div>{% endmacro %}
